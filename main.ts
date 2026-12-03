@@ -101,6 +101,13 @@ function main(): void {
       `entry.txt byte-length mismatch: expected ${Buffer.byteLength(LINE, "utf8")} bytes, got ${Buffer.byteLength(written, "utf8")}`
     );
   }
+  // BOM guard: a UTF-8 byte-order mark at the front of entry.txt would
+  // silently change the entry the judge reads (3 extra bytes, invisible
+  // in most editors). The file must start with the line itself.
+  const raw = readFileSync(outPath);
+  if (raw.length >= 3 && raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) {
+    throw new Error("entry.txt must not start with a UTF-8 BOM");
+  }
 }
 
 main();
